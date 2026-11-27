@@ -1,4 +1,4 @@
-# idna
+# idna [![Build Status](https://github.com/tugrul/node-idna/actions/workflows/ci.yml/badge.svg)](https://github.com/tugrul/node-idna/actions)
 
 Internationalized domain names for JavaScript and TypeScript: converts between the Unicode and the ASCII (`xn--`) form of a domain name and validates it against IDNA 2008 ([RFC 5890](https://www.rfc-editor.org/rfc/rfc5890)–[5893](https://www.rfc-editor.org/rfc/rfc5893)), with the optional [UTS #46](https://www.unicode.org/reports/tr46/) compatibility mapping.
 
