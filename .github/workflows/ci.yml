@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test on Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The tests and scripts run the TypeScript sources directly, which needs Node 22.18 or later.
+        node: [22, 24, 26]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  # The published package supports older Node versions than the sources can
+  # be tested on, so build it once and try the result there.
+  package:
+    name: Package on Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm pack
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install and use the package
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir consumer && cd consumer
+          npm init --yes > /dev/null
+          npm install "$GITHUB_WORKSPACE"/idna-*.tgz
+          node --eval "
+            const assert = require('node:assert');
+            const idna = require('idna');
+            assert.equal(idna.getLabel(49, true, true), 'PVALID');
+            assert.equal(idna.encode('bücher.example'), 'xn--bcher-kva.example');
+          "
+          node --input-type=module --eval "
+            import assert from 'node:assert';
+            import { decode } from 'idna';
+            assert.equal(decode('xn--bcher-kva.example'), 'bücher.example');
+          "
+          test "$(npx idna xn--bcher-kva.example)" = "bücher.example"

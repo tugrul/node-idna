@@ -190,6 +190,8 @@ npm run build       # compile to dist/
 
 The tests include the conformance test of UTS #46 (`test/fixtures/IdnaTestV2.txt`).
 
+GitHub Actions runs these steps on Node.js 22, 24 and 26 for every push to `master` and every pull request, and tries the packed package on Node.js 18 and 20.
+
 ### Updating the Unicode data
 
 The tables in `src/data` are generated from the Unicode Character Database by `scripts/update.ts`. It follows RFC 5892 to derive the IDNA 2008 classes, and downloads the data files from unicode.org:
