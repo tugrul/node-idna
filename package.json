@@ -1,10 +1,42 @@
 {
   "name": "idna",
-  "version": "0.0.1",
-  "description": "Verify unicode characters to IDNA protocol",
-  "main": "index.js",
+  "version": "1.0.0",
+  "description": "Internationalized Domain Names in Applications (IDNA 2008) with UTS #46 compatibility mapping",
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/cjs/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "idna": "bin/idna.js"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "test": "mocha"
+    "build": "node scripts/build.ts",
+    "typecheck": "tsc",
+    "test": "node --test \"test/*.test.ts\"",
+    "update": "node scripts/update.ts",
+    "prepack": "npm run build"
   },
   "repository": {
     "type": "git",
@@ -12,8 +44,12 @@
   },
   "keywords": [
     "idna",
-    "punnycode",
-    "idn"
+    "idna2008",
+    "idn",
+    "punycode",
+    "uts46",
+    "unicode",
+    "domain"
   ],
   "author": "Tuğrul Topuz <tugrultopuz@gmail.com>",
   "license": "MIT",
@@ -22,8 +58,7 @@
   },
   "homepage": "https://github.com/tugrul/node-idna#readme",
   "devDependencies": {
-    "aline": "^0.0.8",
-    "axios": "^0.21.1",
-    "mocha": "^7.1.1"
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
   }
 }
