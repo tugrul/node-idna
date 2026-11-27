@@ -202,6 +202,19 @@ npm run update -- 19.0.0
 
 Without a version, the tables are rebuilt for the version they already use. Set `UNICODE_BASE_URL` to download from a mirror of `https://www.unicode.org/Public`.
 
+### Releasing
+
+Pushing a version tag starts the `Publish` workflow, which tests the package and stages it on npm:
+
+```sh
+npm version patch   # or minor, major
+git push --follow-tags
+```
+
+The staged version is published once a maintainer approves it on npmjs.com, or with `npm stage approve`.
+
+The workflow uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishers) instead of a token. For this, the package settings on npmjs.com have to list the GitHub repository `tugrul/node-idna` with the workflow `publish.yml` as trusted publisher.
+
 ## License
 
 MIT.

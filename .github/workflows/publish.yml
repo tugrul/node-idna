@@ -1,0 +1,38 @@
+name: Publish
+
+# Stages a new version on npm when a version tag is pushed, for example with
+#
+#     npm version patch && git push --follow-tags
+#
+# A maintainer then approves the staged version on npmjs.com.
+#
+# No token is stored: npm trusts this workflow once it is listed as trusted
+# publisher in the settings of the package (tugrul/node-idna, publish.yml).
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write # lets npm verify that the publish comes from this workflow
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false # a release build should not use caches
+      - name: Check that the tag matches the version in package.json
+        run: test "$GITHUB_REF_NAME" = "v$(node --print "require('./package.json').version")"
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      # Builds the package (prepack) and uploads it for approval. To publish
+      # without the approval step, run "npm publish" instead and allow that
+      # command for the trusted publisher on npmjs.com.
+      - run: npm stage publish
